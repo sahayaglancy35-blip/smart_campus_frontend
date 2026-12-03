@@ -228,10 +228,9 @@ export function AdminTimetableWorkspace({
     return conflicts;
   }, [timetableSlots]);
 
-  // Calendar Dynamic Periods
+  // Fixed 1-Hour Calendar Periods (08:00–18:00, extending in 1-hr steps only if slots fall outside)
   const calendarPeriods = useMemo(() => {
     const periodMap = new Map();
-    // Add standard periods first
     STANDARD_PERIODS.forEach((p) => {
       periodMap.set(`${p.start}|${p.end}`, {
         start: p.start,
@@ -240,15 +239,25 @@ export function AdminTimetableWorkspace({
       });
     });
 
-    // Add any unique slot start/end times from filteredSlots
     filteredSlots.forEach((s) => {
-      if (s.start_time && s.end_time) {
-        const key = `${s.start_time.slice(0, 8)}|${s.end_time.slice(0, 8)}`;
+      if (!s.start_time || !s.end_time) return;
+      const startHour = Math.max(0, Math.min(23, Number(String(s.start_time).slice(0, 2))));
+      const [endH, endM] = String(s.end_time).split(":").map(Number);
+      const lastHour = Math.max(
+        startHour,
+        Math.min(23, endM > 0 ? endH : endH - 1),
+      );
+      if (Number.isNaN(startHour) || Number.isNaN(lastHour)) return;
+
+      for (let h = startHour; h <= lastHour; h += 1) {
+        const start = `${String(h).padStart(2, "0")}:00:00`;
+        const end = `${String(h + 1).padStart(2, "0")}:00:00`;
+        const key = `${start}|${end}`;
         if (!periodMap.has(key)) {
           periodMap.set(key, {
-            start: s.start_time.slice(0, 8),
-            end: s.end_time.slice(0, 8),
-            label: `${s.start_time.slice(0, 5)} – ${s.end_time.slice(0, 5)}`,
+            start,
+            end,
+            label: `${start.slice(0, 5)} – ${end.slice(0, 5)}`,
           });
         }
       }
@@ -295,7 +304,7 @@ export function AdminTimetableWorkspace({
               {dayObj ? dayObj.name : `Day ${row.day_of_week}`}
             </span>
             <p className="font-mono text-[11px] text-gray-500">
-              {row.start_time?.slice(0, 5)} – {row.end_time?.slice(0, 5)}
+              {formatTimeDisplay(row.start_time)} – {formatTimeDisplay(row.end_time)}
             </p>
           </div>
         );

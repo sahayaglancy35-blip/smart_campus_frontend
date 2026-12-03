@@ -5,10 +5,12 @@ import ConfirmDialog from "../../common/ConfirmDialog";
 
 export function AdminLayout({
   user,
+  token,
   currentPath,
   onNavigate,
   onLogout,
   onRefresh,
+  refreshTrigger = 0,
   title = "Administrator Portal",
   subtitle = "Joy University Enterprise Control & System Governance",
   children,
@@ -32,10 +34,13 @@ export function AdminLayout({
       <div className="flex flex-1 flex-col min-w-0">
         <AdminHeader
           user={user}
+          token={token}
           title={title}
           subtitle={subtitle}
           onOpenMobileMenu={() => setMobileOpen(true)}
           onRefresh={onRefresh}
+          onNavigate={onNavigate}
+          refreshTrigger={refreshTrigger}
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto">

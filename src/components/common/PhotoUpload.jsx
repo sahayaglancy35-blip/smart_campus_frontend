@@ -33,26 +33,8 @@ export function PhotoUpload({
 
   // Build a local preview of the chosen file (no upload yet).
   useEffect(() => {
-    if (!file) {
-      setPreview(null);
+    if (!file || typeof file === "string") {
       return undefined;
-    }
-
-    // If file is already a data URL or blob URL string, use it directly
-    if (typeof file === "string") {
-      setPreview({ file, url: file });
-      return undefined;
-    }
-
-    // Try synchronous object URL first for immediate UI rendering
-    let objectUrl = null;
-    try {
-      if (typeof window !== "undefined" && window.URL && window.URL.createObjectURL) {
-        objectUrl = window.URL.createObjectURL(file);
-        setPreview({ file, url: objectUrl });
-      }
-    } catch {
-      // Fallback to FileReader below
     }
 
     let cancelled = false;
@@ -66,13 +48,15 @@ export function PhotoUpload({
 
     return () => {
       cancelled = true;
-      if (objectUrl && typeof window !== "undefined" && window.URL && window.URL.revokeObjectURL) {
-        window.URL.revokeObjectURL(objectUrl);
-      }
     };
   }, [file]);
 
-  const previewUrl = file && preview?.file === file ? preview.url : null;
+  const previewUrl =
+    typeof file === "string"
+      ? file
+      : file && preview?.file === file
+        ? preview.url
+        : null;
   const hasSaved = Boolean(currentUrl);
   const shown = file ? previewUrl : removed ? null : currentUrl;
 

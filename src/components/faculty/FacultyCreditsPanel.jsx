@@ -197,8 +197,18 @@ export default function FacultyCreditsPanel({ token, userId }) {
                 <p className="mt-1 max-w-3xl text-xs text-indigo-800">
                   AI quiz generation is planned at {creditData.settings?.generation_cost ?? 20} credits per quiz. Manual quizzes and questions remain free.
                 </p>
-                {creditData.settings?.razorpay_test_mode && (
+                {purchaseModeSelected && creditData.settings?.razorpay_enabled && creditData.settings?.razorpay_test_mode && (
                   <p className="mt-1 text-xs font-semibold text-amber-800">Razorpay test mode is enabled.</p>
+                )}
+                {mode === "REQUEST_ONLY" && (
+                  <p className="mt-1 text-xs text-indigo-700">
+                    Request credits from the administrator when you need additional AI quiz credits.
+                  </p>
+                )}
+                {mode === "PAY_ONLY" && (
+                  <p className="mt-1 text-xs text-indigo-700">
+                    Credit requests are disabled. Purchase credits using Razorpay below.
+                  </p>
                 )}
                 {hasPendingRequest && (
                   <p className="mt-1 text-xs font-semibold text-amber-800">Your credit request is waiting for administrator review.</p>
@@ -229,7 +239,7 @@ export default function FacultyCreditsPanel({ token, userId }) {
           </div>
         </div>
 
-        {showRequestForm && (
+        {canRequest && !hasPendingRequest && showRequestForm && (
           <form onSubmit={handleRequest} className="mt-4 grid gap-3 border-t border-indigo-200 pt-4 sm:grid-cols-[1fr_2fr_auto]">
             <input
               type="number"

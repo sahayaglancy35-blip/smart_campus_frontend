@@ -604,6 +604,7 @@ function AppContent() {
         } catch (err) {
           throw new Error(
             `Your details were saved, but the photo change failed: ${err.message}`,
+            { cause: err },
           );
         }
       }

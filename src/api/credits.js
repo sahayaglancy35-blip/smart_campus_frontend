@@ -8,6 +8,10 @@ export function getCreditAdminOverview(token) {
   return apiClient("/credits/admin/overview", { token });
 }
 
+export function getAdminCreditNotifications(token, signal) {
+  return apiClient("/credits/admin/notifications", { token, signal });
+}
+
 export function createCreditRequest(token, amount, reason) {
   return apiClient("/credits/requests", {
     method: "POST",

@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from "react";
+import { useState, useRef, useCallback } from "react";
 import {
   XMarkIcon,
   CheckIcon,
@@ -26,6 +26,24 @@ export function ImageCropModal({
   onClose,
   onCropComplete,
 }) {
+  if (!isOpen || !imageSrc) return null;
+  return (
+    <ImageCropDialog
+      key={imageSrc}
+      imageSrc={imageSrc}
+      fileName={fileName}
+      onClose={onClose}
+      onCropComplete={onCropComplete}
+    />
+  );
+}
+
+function ImageCropDialog({
+  imageSrc,
+  fileName = "photo.jpg",
+  onClose,
+  onCropComplete,
+}) {
   const [zoom, setZoom] = useState(1);
   const [rotation, setRotation] = useState(0); // 0, 90, 180, 270
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -33,14 +51,6 @@ export function ImageCropModal({
   const dragStartRef = useRef({ x: 0, y: 0 });
   const imageRef = useRef(null);
   const containerRef = useRef(null);
-
-  useEffect(() => {
-    if (isOpen) {
-      setZoom(1);
-      setRotation(0);
-      setOffset({ x: 0, y: 0 });
-    }
-  }, [isOpen, imageSrc]);
 
   // Handle pointer drag for panning
   const handlePointerDown = (e) => {
@@ -93,13 +103,6 @@ export function ImageCropModal({
 
     // The circular viewport diameter inside the container
     const maskDiameter = 250; // matches h-[250px] w-[250px] in styling
-    const containerRect = container.getBoundingClientRect();
-    const maskCenterX = containerRect.width / 2;
-    const maskCenterY = containerRect.height / 2;
-
-    // Relative image center inside container
-    const imgCenterX = maskCenterX + offset.x;
-    const imgCenterY = maskCenterY + offset.y;
 
     // Render on canvas scaled to 512x512
     const scaleFactor = outputSize / maskDiameter;
@@ -156,8 +159,6 @@ export function ImageCropModal({
       0.92
     );
   }, [offset, zoom, rotation, fileName, onCropComplete, onClose]);
-
-  if (!isOpen || !imageSrc) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">

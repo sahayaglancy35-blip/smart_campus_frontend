@@ -252,36 +252,6 @@ function drawRoundedRect(x, y, width, height, radius, color) {
   return `${color} rg ${roundedRectPath(x, y, width, height, radius)} f\n`;
 }
 
-function drawRoundedGradient(x, y, width, height, radius) {
-  const stops = [
-    { position: 0, color: [0.29, 0.85, 0.5] },
-    { position: 0.48, color: [0.08, 0.5, 0.24] },
-    { position: 1, color: [0.02, 0.18, 0.09] },
-  ];
-  const steps = 32;
-  const stripHeight = height / steps;
-  let commands = `q\n${roundedRectPath(x, y, width, height, radius)} W n\n`;
-
-  for (let index = 0; index < steps; index += 1) {
-    const position = 1 - (index + 0.5) / steps;
-    const stopIndex = stops.findIndex((stop, currentIndex) => {
-      const nextStop = stops[currentIndex + 1];
-      return position >= stop.position && (!nextStop || position <= nextStop.position);
-    });
-    const start = stops[stopIndex];
-    const end = stops[Math.min(stopIndex + 1, stops.length - 1)];
-    const amount = (position - start.position) / (end.position - start.position || 1);
-    const color = start.color
-      .map((channel, channelIndex) =>
-        (channel + (end.color[channelIndex] - channel) * amount).toFixed(3),
-      )
-      .join(" ");
-    commands += drawRect(x, y + index * stripHeight, width, stripHeight + 0.1, color);
-  }
-
-  return `${commands}Q\n`;
-}
-
 function drawRoundedOutline(x, y, width, height, radius, color, lineWidth = 0.6) {
   return `${color} RG ${lineWidth} w ${roundedRectPath(x, y, width, height, radius)} S\n`;
 }
@@ -296,18 +266,6 @@ function drawCircle(x, y, diameter, fillColor, strokeColor, lineWidth = 0.8) {
     commands += `${strokeColor} RG ${lineWidth} w ${(centerX + radius).toFixed(2)} ${centerY.toFixed(2)} m ${(centerX + radius).toFixed(2)} ${(centerY + control).toFixed(2)} ${(centerX + control).toFixed(2)} ${(centerY + radius).toFixed(2)} ${centerX.toFixed(2)} ${(centerY + radius).toFixed(2)} c ${(centerX - control).toFixed(2)} ${(centerY + radius).toFixed(2)} ${(centerX - radius).toFixed(2)} ${(centerY + control).toFixed(2)} ${(centerX - radius).toFixed(2)} ${centerY.toFixed(2)} c ${(centerX - radius).toFixed(2)} ${(centerY - control).toFixed(2)} ${(centerX - control).toFixed(2)} ${(centerY - radius).toFixed(2)} ${centerX.toFixed(2)} ${(centerY - radius).toFixed(2)} c ${(centerX + control).toFixed(2)} ${(centerY - radius).toFixed(2)} ${(centerX + radius).toFixed(2)} ${(centerY - control).toFixed(2)} ${(centerX + radius).toFixed(2)} ${centerY.toFixed(2)} c S\n`;
   }
   return commands;
-}
-
-function drawCircleOutline(x, y, diameter, color, lineWidth = 0.8) {
-  const radius = diameter / 2;
-  const control = radius * 0.5522848;
-  const centerX = x + radius;
-  const centerY = y + radius;
-  return `${color} RG ${lineWidth} w ${centerX + radius} ${centerY} m ${centerX + radius} ${centerY + control} ${centerX + control} ${centerY + radius} ${centerX} ${centerY + radius} c ${centerX - control} ${centerY + radius} ${centerX - radius} ${centerY + control} ${centerX - radius} ${centerY} c ${centerX - radius} ${centerY - control} ${centerX - control} ${centerY - radius} ${centerX} ${centerY - radius} c ${centerX + control} ${centerY - radius} ${centerX + radius} ${centerY - control} ${centerX + radius} ${centerY} c S\n`;
-}
-
-function drawLine(x1, y1, x2, y2, color, lineWidth = 0.6) {
-  return `${color} RG ${lineWidth} w ${x1.toFixed(2)} ${y1.toFixed(2)} m ${x2.toFixed(2)} ${y2.toFixed(2)} l S\n`;
 }
 
 function imageDataFromDataUrl(dataUrl) {
@@ -367,21 +325,6 @@ async function loadPhotoForPdf(student) {
   }
 }
 
-function drawQr(matrix, x, y, size) {
-  const quietZone = (size * 4) / (matrix.length + 8);
-  const moduleSize = (size - quietZone * 2) / matrix.length;
-  let commands = drawRect(x, y, size, size, "1 1 1");
-  matrix.forEach((row, rowIndex) => {
-    row.forEach((filled, colIndex) => {
-      if (!filled) return;
-      const moduleX = x + quietZone + colIndex * moduleSize;
-      const moduleY = y + quietZone + (matrix.length - 1 - rowIndex) * moduleSize;
-      commands += drawRect(moduleX, moduleY, moduleSize, moduleSize, "0 0 0");
-    });
-  });
-  return commands;
-}
-
 function drawCenteredText(text, y, size, color, pageWidth, centerX = pageWidth / 2) {
   const estimatedWidth = String(text).length * size * 0.75 * 0.5;
   return drawText(text, Math.max(0, centerX - estimatedWidth / 2), y, size, color);
@@ -398,7 +341,6 @@ async function createCardContent(record, photoName, cardType, side) {
   const isFaculty = cardType === "faculty";
   const name = String(record.full_name || (isFaculty ? "Faculty" : "Student")).trim();
   const identifier = getIdCardIdentifier(record, cardType);
-  const typeLabel = isFaculty ? "FACULTY" : "STUDENT";
   const textBaselineFromTop = (top, fontSize) =>
     mm(height - innerLeft - top - (fontSize * 0.8 * 25.4) / 96);
   const drawTextAtTop = (text, x, top, fontSize, color) =>
@@ -699,9 +641,6 @@ export function openIdCardPrintWindow(record, printWindow, cardType = "student")
           .join("")
           .toUpperCase(),
       )}</div>`;
-  const qr = `data:image/svg+xml,${encodeURIComponent(
-    createStudentQrSvg(identifier, cardType),
-  )}`;
   const name = escapeHtml(record.full_name || (isFaculty ? "Faculty" : "Student"));
   const batch = escapeHtml(record.batch_label || record.batch_name || record.academic_year_label || "—");
   const bloodGroup = escapeHtml(record.blood_group || "—");
@@ -715,21 +654,6 @@ export function openIdCardPrintWindow(record, printWindow, cardType = "student")
   const address = escapeHtml(
     record.address || record.address_line || record.permanent_address || "Not provided",
   ).replace(/\n/g, "<br>");
-  const department = escapeHtml(
-    isFaculty
-      ? record.department_name || record.school_name || "Faculty"
-      : record.department_name || "Department not set",
-  );
-  const schoolOrYear = escapeHtml(
-    isFaculty
-      ? record.school_name || "Joy University"
-      : record.academic_year_label || "Current enrollment",
-  );
-  const role = escapeHtml(
-    isFaculty
-      ? `DESIGNATION: ${record.designation_name || record.designation || "Faculty"}`
-      : "Student",
-  );
   const front = `<article class="card front"><div class="inner">
       <div class="accent-tl"></div>
       <div class="accent-tr"></div>

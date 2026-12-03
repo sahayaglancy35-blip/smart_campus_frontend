@@ -65,6 +65,27 @@ const DAYS_OF_WEEK = [
   { id: 6, name: "Saturday" },
 ];
 
+const FIXED_TIMETABLE_PERIODS = [
+  { start: "08:00:00", end: "09:00:00", label: "8:00 AM – 9:00 AM" },
+  { start: "09:00:00", end: "10:00:00", label: "9:00 AM – 10:00 AM" },
+  { start: "10:00:00", end: "11:00:00", label: "10:00 AM – 11:00 AM" },
+  { start: "11:00:00", end: "12:00:00", label: "11:00 AM – 12:00 PM" },
+  { start: "12:00:00", end: "13:00:00", label: "12:00 PM – 1:00 PM" },
+  { start: "13:00:00", end: "14:00:00", label: "1:00 PM – 2:00 PM" },
+  { start: "14:00:00", end: "15:00:00", label: "2:00 PM – 3:00 PM" },
+  { start: "15:00:00", end: "16:00:00", label: "3:00 PM – 4:00 PM" },
+  { start: "16:00:00", end: "17:00:00", label: "4:00 PM – 5:00 PM" },
+  { start: "17:00:00", end: "18:00:00", label: "5:00 PM – 6:00 PM" },
+];
+
+function getFixedOneHourSlot(startTime = "09:00:00") {
+  const hour = Number(String(startTime).slice(0, 2));
+  const safeHour = Number.isInteger(hour) && hour >= 8 && hour <= 17 ? hour : 9;
+  const start = `${String(safeHour).padStart(2, "0")}:00:00`;
+  const end = `${String(safeHour + 1).padStart(2, "0")}:00:00`;
+  return { start, end };
+}
+
 export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
   // Tabs: "hierarchy" | "timetable" | "sections" | "offerings" | "subjects" | "credits"
   const [activeTab, setActiveTabState] = useState(() => {
@@ -83,6 +104,19 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
       // Ignore storage errors
     }
   };
+
+  useEffect(() => {
+    const handleOpenCredits = () => {
+      setActiveTabState("credits");
+      try {
+        sessionStorage.setItem("ju_academics_tab", "credits");
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    window.addEventListener("ju:open-credits-tab", handleOpenCredits);
+    return () => window.removeEventListener("ju:open-credits-tab", handleOpenCredits);
+  }, []);
 
   const [hierarchySubTab, setHierarchySubTabState] = useState(() => {
     try {
@@ -798,13 +832,14 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
     setEditingSlot(null);
     setFormError("");
     const today = new Date().toISOString().split("T")[0];
+    const fixedPeriod = getFixedOneHourSlot(initialValues.start_time || "09:00:00");
     setSlotForm({
       section_id: initialValues.section_id || sections[0]?.section_id || "",
       faculty_id: initialValues.faculty_id || facultyList[0]?.faculty_id || "",
       classroom_id: initialValues.classroom_id || classroomList[0]?.classroom_id || "",
       day_of_week: initialValues.day_of_week !== undefined ? initialValues.day_of_week : 1,
-      start_time: initialValues.start_time || "09:00:00",
-      end_time: initialValues.end_time || "10:00:00",
+      start_time: fixedPeriod.start,
+      end_time: fixedPeriod.end,
       effective_from: initialValues.effective_from || today,
       effective_to: initialValues.effective_to || "",
       is_active: 1,
@@ -839,13 +874,14 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
   const handleOpenEditSlot = (row) => {
     setEditingSlot(row);
     const today = new Date().toISOString().split("T")[0];
+    const fixedPeriod = getFixedOneHourSlot(row.start_time || "09:00:00");
     setSlotForm({
       section_id: row.section_id || "",
       faculty_id: row.faculty_id || "",
       classroom_id: row.classroom_id || "",
       day_of_week: row.day_of_week || 1,
-      start_time: row.start_time ? row.start_time.slice(0, 8) : "09:00:00",
-      end_time: row.end_time ? row.end_time.slice(0, 8) : "10:00:00",
+      start_time: fixedPeriod.start,
+      end_time: fixedPeriod.end,
       effective_from: row.effective_from ? String(row.effective_from).slice(0, 10) : today,
       effective_to: row.effective_to ? String(row.effective_to).slice(0, 10) : "",
       is_active: row.is_active ? 1 : 0,
@@ -881,19 +917,14 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
 
     setSubmitting(true);
     try {
+      const fixedPeriod = getFixedOneHourSlot(slotForm.start_time);
       const payload = {
         section_id: Number(sectionId),
         faculty_id: Number(facultyId),
         classroom_id: Number(classroomId),
         day_of_week: Number(slotForm.day_of_week),
-        start_time:
-          slotForm.start_time.length === 5
-            ? `${slotForm.start_time}:00`
-            : slotForm.start_time,
-        end_time:
-          slotForm.end_time.length === 5
-            ? `${slotForm.end_time}:00`
-            : slotForm.end_time,
+        start_time: fixedPeriod.start,
+        end_time: fixedPeriod.end,
         effective_from: slotForm.effective_from,
         effective_to: slotForm.effective_to ? slotForm.effective_to : null,
         is_active: Number(slotForm.is_active),
@@ -1599,8 +1630,7 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
           )}
         </div>
       </div>
-            {(activeTab === "timetable" ||
-        activeTab === "sections" ||
+      {(activeTab === "sections" ||
         activeTab === "offerings" ||
         activeTab === "subjects") && (
         <div className="flex justify-end">
@@ -2445,32 +2475,32 @@ export function AcademicsManagementView({ token, refreshTrigger = 0 }) {
                 </select>
               </div>
 
-              <div>
+              <div className="sm:col-span-2">
                 <label className="block text-xs font-semibold text-gray-700">
-                  Start Time <span className="text-red-500">*</span>
+                  Fixed 1-Hour Time Slot <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="time"
-                  step="60"
+                <select
                   required
-                  value={slotForm.start_time}
-                  onChange={(e) => setSlotForm({ ...slotForm, start_time: e.target.value })}
+                  value={getFixedOneHourSlot(slotForm.start_time).start}
+                  onChange={(e) => {
+                    const nextPeriod = getFixedOneHourSlot(e.target.value);
+                    setSlotForm({
+                      ...slotForm,
+                      start_time: nextPeriod.start,
+                      end_time: nextPeriod.end,
+                    });
+                  }}
                   className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-green-600 focus:outline-none"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-gray-700">
-                  End Time <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="time"
-                  step="60"
-                  required
-                  value={slotForm.end_time}
-                  onChange={(e) => setSlotForm({ ...slotForm, end_time: e.target.value })}
-                  className="mt-1 w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm focus:border-green-600 focus:outline-none"
-                />
+                >
+                  {FIXED_TIMETABLE_PERIODS.map((p) => (
+                    <option key={p.start} value={p.start}>
+                      {p.label} (1 Hour)
+                    </option>
+                  ))}
+                </select>
+                <p className="mt-1 text-[11px] text-gray-500">
+                  Timetable slots maintain a fixed 1-hour interval ({getFixedOneHourSlot(slotForm.start_time).start.slice(0, 5)} – {getFixedOneHourSlot(slotForm.start_time).end.slice(0, 5)}).
+                </p>
               </div>
             </div>
           </div>

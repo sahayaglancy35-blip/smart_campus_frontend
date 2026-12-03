@@ -706,11 +706,12 @@ export function SubjectWorkspaceView({ token, user, subjectId, onBack }) {
         difficulty: aiGenForm.difficulty,
       });
 
-      if (res?.success && res.job_id) {
+      const jobId = res?.data?.job_id || res?.job_id;
+      if (res?.success && jobId) {
         // Poll job status every 1.5s
         const pollInterval = setInterval(async () => {
           try {
-            const jobRes = await fetchJobStatus(token, res.job_id);
+            const jobRes = await fetchJobStatus(token, jobId);
             if (jobRes?.data?.status === "COMPLETED") {
               clearInterval(pollInterval);
               setAiJobStatus("completed");
@@ -1803,7 +1804,7 @@ export function SubjectWorkspaceView({ token, user, subjectId, onBack }) {
       {activeTab === "questions" && (
         <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-xs space-y-5">
           {user?.role === "FACULTY" && (
-            <FacultyCreditsPanel token={token} userId={user.user_id} />
+            <FacultyCreditsPanel token={token} userId={user?.userId || user?.user_id} />
           )}
           {/* Header & AI Generate Bridge Bar */}
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 pb-4 border-b border-gray-100">

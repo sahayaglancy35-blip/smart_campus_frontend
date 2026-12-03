@@ -184,8 +184,7 @@ function CardFront({ record, cardType, identifier, qrUrl }) {
   );
 }
 
-function CardBack({ record, cardType, identifier }) {
-  const isFaculty = cardType === "faculty";
+function CardBack({ record }) {
   const batch =
     record.batch_label ||
     record.batch_name ||
@@ -337,7 +336,7 @@ function CardPreview({ record, cardType }) {
         identifier={identifier}
         qrUrl={qrUrl}
       />
-      <CardBack record={record} cardType={cardType} identifier={identifier} />
+      <CardBack record={record} cardType={cardType} />
     </div>
   );
 }

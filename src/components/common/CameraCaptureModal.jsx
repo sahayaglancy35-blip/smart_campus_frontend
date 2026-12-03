@@ -18,12 +18,17 @@ import {
  *  - onCapture: (file: File) => void
  */
 export function CameraCaptureModal({ isOpen, onClose, onCapture }) {
+  if (!isOpen) return null;
+  return <CameraCaptureDialog onClose={onClose} onCapture={onCapture} />;
+}
+
+function CameraCaptureDialog({ onClose, onCapture }) {
   const videoRef = useRef(null);
   const streamRef = useRef(null);
   const [capturedUrl, setCapturedUrl] = useState(null);
   const [capturedBlob, setCapturedBlob] = useState(null);
   const [permissionError, setPermissionError] = useState("");
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [facingMode, setFacingMode] = useState("user"); // 'user' or 'environment'
 
   const stopStream = useCallback(() => {
@@ -33,19 +38,16 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }) {
     }
   }, []);
 
-  const startStream = useCallback(async (mode = facingMode) => {
-    setIsLoading(true);
-    setPermissionError("");
-    setCapturedUrl(null);
-    setCapturedBlob(null);
-
+  const openCamera = useCallback(async (mode, isMounted = () => true) => {
     stopStream();
 
     if (!navigator?.mediaDevices?.getUserMedia) {
-      setPermissionError(
-        "Camera access is not supported by your browser or environment. Please upload a photo instead."
-      );
-      setIsLoading(false);
+      if (isMounted()) {
+        setPermissionError(
+          "Camera access is not supported by your browser or environment. Please upload a photo instead."
+        );
+        setIsLoading(false);
+      }
       return;
     }
 
@@ -60,15 +62,20 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }) {
       };
 
       const stream = await navigator.mediaDevices.getUserMedia(constraints);
+      if (!isMounted()) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       streamRef.current = stream;
 
       if (videoRef.current) {
         videoRef.current.srcObject = stream;
         videoRef.current.onloadedmetadata = () => {
-          videoRef.current.play().catch(() => {});
+          videoRef.current?.play().catch(() => {});
         };
       }
     } catch (err) {
+      if (!isMounted()) return;
       console.warn("Camera access error:", err);
       if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
         setPermissionError(
@@ -82,23 +89,86 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }) {
         );
       }
     } finally {
-      setIsLoading(false);
+      if (isMounted()) {
+        setIsLoading(false);
+      }
     }
-  }, [facingMode, stopStream]);
+  }, [stopStream]);
+
+  const startStream = useCallback(async (mode = facingMode) => {
+    setIsLoading(true);
+    setPermissionError("");
+    setCapturedUrl(null);
+    setCapturedBlob(null);
+    await openCamera(mode);
+  }, [facingMode, openCamera]);
 
   useEffect(() => {
-    if (isOpen) {
-      startStream();
-    } else {
-      stopStream();
-      setCapturedUrl(null);
-      setCapturedBlob(null);
-      setPermissionError("");
+    let active = true;
+    stopStream();
+
+    if (!navigator?.mediaDevices?.getUserMedia) {
+      Promise.resolve().then(() => {
+        if (!active) return;
+        setPermissionError(
+          "Camera access is not supported by your browser or environment. Please upload a photo instead."
+        );
+        setIsLoading(false);
+      });
+      return () => {
+        active = false;
+        stopStream();
+      };
     }
+
+    navigator.mediaDevices
+      .getUserMedia({
+        video: {
+          facingMode,
+          width: { ideal: 640 },
+          height: { ideal: 640 },
+        },
+        audio: false,
+      })
+      .then((stream) => {
+        if (!active) {
+          stream.getTracks().forEach((track) => track.stop());
+          return;
+        }
+        streamRef.current = stream;
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          videoRef.current.onloadedmetadata = () => {
+            videoRef.current?.play().catch(() => {});
+          };
+        }
+      })
+      .catch((err) => {
+        if (!active) return;
+        console.warn("Camera access error:", err);
+        if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+          setPermissionError(
+            "Camera permission was denied. Please allow camera access in your browser settings, or use the file upload option instead."
+          );
+        } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+          setPermissionError("No camera device was detected on your device.");
+        } else {
+          setPermissionError(
+            `Unable to access camera: ${err.message || "Unknown error"}. Please check permissions or upload a file.`
+          );
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setIsLoading(false);
+        }
+      });
+
     return () => {
+      active = false;
       stopStream();
     };
-  }, [isOpen, startStream, stopStream]);
+  }, [facingMode, stopStream]);
 
   // Capture still frame from live stream and resize/crop to square 512x512
   const handleTakePhoto = () => {
@@ -153,11 +223,12 @@ export function CameraCaptureModal({ isOpen, onClose, onCapture }) {
 
   const toggleFacingMode = () => {
     const nextMode = facingMode === "user" ? "environment" : "user";
+    setIsLoading(true);
+    setPermissionError("");
+    setCapturedUrl(null);
+    setCapturedBlob(null);
     setFacingMode(nextMode);
-    startStream(nextMode);
   };
-
-  if (!isOpen) return null;
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm">

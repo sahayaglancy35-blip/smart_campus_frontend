@@ -172,10 +172,12 @@ export function AdminPortal({ user, token, currentPath, onNavigate, onLogout }) 
   return (
     <AdminLayout
       user={user}
+      token={token}
       currentPath={normalizedPath}
       onNavigate={onNavigate}
       onLogout={onLogout}
       onRefresh={handleRefresh}
+      refreshTrigger={refreshTrigger}
       title={meta.title}
       subtitle={meta.subtitle}
     >

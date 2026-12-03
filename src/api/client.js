@@ -179,7 +179,7 @@ export function resolveAssetUrl(path, version) {
   if (!path) return null;
   if (/^(https?:|data:|blob:)/i.test(path)) return path;
 
-  let origin = "";
+  let origin;
   try {
     origin = new URL(API_BASE_URL, window.location.origin).origin;
   } catch {
