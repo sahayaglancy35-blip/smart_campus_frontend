@@ -7,6 +7,7 @@ import {
   EyeSlashIcon,
   ExclamationTriangleIcon,
 } from "@heroicons/react/24/outline";
+import UniversityLogo from "../common/UniversityLogo";
 
 const ADMIN_SAVED_USER_KEY = "smart_campus_admin_remembered_user";
 
@@ -51,9 +52,7 @@ export function AdminLoginPage({ onLogin, loading = false, error = "" }) {
       <div className="w-full max-w-md">
         {/* Institutional Admin Header */}
         <div className="text-center mb-8">
-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-green-900 text-white shadow-xl shadow-green-900/15 ring-4 ring-green-700/20">
-            <ShieldCheckIcon className="h-9 w-9" />
-          </div>
+          <UniversityLogo className="mx-auto mb-4 h-16 w-16 rounded-2xl bg-white object-contain p-1 shadow-xl shadow-green-900/15 ring-1 ring-green-700/20" />
           <span className="inline-flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-semibold uppercase tracking-wider text-green-900 ring-1 ring-green-700/20 mb-2">
             Institutional Administration
           </span>

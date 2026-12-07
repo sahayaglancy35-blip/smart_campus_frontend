@@ -12,6 +12,7 @@ import {
   BookOpenIcon,
 } from "@heroicons/react/24/outline";
 import Avatar from "../../common/Avatar";
+import UniversityLogo from "../../common/UniversityLogo";
 import { getPhotoPath } from "../../../utils/photo";
 
 const ADMIN_NAV_ITEMS = [
@@ -101,9 +102,7 @@ export function AdminSidebar({
 
         {/* Branding */}
         <div className="flex items-center gap-3 pb-5 border-b border-green-900/60">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-800 text-white font-bold text-lg shadow-xs ring-1 ring-white/10">
-            JU
-          </div>
+          <UniversityLogo className="h-11 w-11 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-xs" />
           <div>
             <div className="flex items-center gap-1.5">
               <span className="font-bold text-base tracking-tight text-white">Joy University</span>

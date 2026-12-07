@@ -6,6 +6,7 @@ import {
 } from "@heroicons/react/24/outline";
 import ProfileModal from "../../common/ProfileModal";
 import Avatar from "../../common/Avatar";
+import UniversityLogo from "../../common/UniversityLogo";
 import { getPhotoPath } from "../../../utils/photo";
 import {
   decideCreditRequest,
@@ -138,6 +139,7 @@ export function AdminHeader({
           <Bars3Icon className="h-6 w-6" />
         </button>
 
+        <UniversityLogo className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-xs" />
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-base sm:text-lg font-bold tracking-tight text-green-950">

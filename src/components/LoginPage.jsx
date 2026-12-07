@@ -1,12 +1,12 @@
 import { useState } from "react";
 import {
-  UserIcon,
   IdentificationIcon,
   LockClosedIcon,
   EyeIcon,
   EyeSlashIcon,
 } from "@heroicons/react/24/outline";
 import { ROLES, inputClass } from "../constants";
+import UniversityLogo from "./common/UniversityLogo";
 
 /* ================================================================
    LOGIN PAGE
@@ -43,9 +43,7 @@ function LoginPage({ onLogin, onForgotPassword, loading = false }) {
           <div className="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -bottom-16 -left-6 h-52 w-52 rounded-full bg-green-800/60" />
 
-          <div className="relative flex h-12 w-12 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/20">
-            <UserIcon className="h-6 w-6" />
-          </div>
+          <UniversityLogo className="relative h-12 w-12 rounded-xl bg-white object-contain p-1" />
 
           <div className="relative">
             <h1 className="text-4xl font-bold leading-tight tracking-tight">
@@ -64,9 +62,7 @@ function LoginPage({ onLogin, onForgotPassword, loading = false }) {
 
         {/* ================= FORM PANEL ================= */}
         <main className="px-6 py-10 sm:px-12 sm:py-12">
-          <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-xl bg-green-100 text-green-700 lg:hidden">
-            <UserIcon className="h-7 w-7" />
-          </div>
+          <UniversityLogo className="mb-6 h-14 w-14 rounded-xl bg-white object-contain p-1 shadow-sm ring-1 ring-green-900/10 lg:hidden" />
 
           <h2 className="text-2xl font-bold tracking-tight text-gray-900">
             Sign in

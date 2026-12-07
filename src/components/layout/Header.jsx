@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-  AcademicCapIcon,
   Bars3Icon,
   ArrowPathIcon,
 } from "@heroicons/react/24/outline";
 import ProfileModal from "../common/ProfileModal";
 import Avatar from "../common/Avatar";
+import UniversityLogo from "../common/UniversityLogo";
 import { getPhotoPath } from "../../utils/photo";
 
 /* ================================================================
@@ -52,9 +52,7 @@ export function Header({ user, onToggleSidebar, onRefresh }) {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-green-800 text-white shadow-xs">
-            <AcademicCapIcon className="h-6 w-6" />
-          </div>
+          <UniversityLogo className="h-10 w-10 shrink-0 rounded-xl bg-white object-contain p-0.5 shadow-xs" />
           <div>
             <div className="flex items-center gap-2">
               <span className="text-base font-bold tracking-tight text-green-950 sm:text-lg">
