@@ -162,6 +162,11 @@ export async function apiClient(endpoint, options = {}) {
     if (err.name === "AbortError") {
       throw err;
     }
+    if (err instanceof TypeError && /fetch|network/i.test(err.message || "")) {
+      const connectionError = new Error("Cannot connect to the Smart Campus server. Check that the backend is running, then retry.");
+      connectionError.cause = err;
+      throw connectionError;
+    }
     console.error(`[API Error] ${method} ${cleanEndpoint}:`, err.message);
     throw err;
   }

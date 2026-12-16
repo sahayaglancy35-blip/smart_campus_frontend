@@ -11,6 +11,7 @@ const AcademicsManagementView = lazy(() => import("./AcademicsManagementView"));
 const AttendanceSessionsView = lazy(() => import("./AttendanceSessionsView"));
 const SubjectDiscoveryDashboard = lazy(() => import("../academic/SubjectDiscoveryDashboard"));
 const SubjectWorkspaceView = lazy(() => import("../academic/SubjectWorkspaceView"));
+const AnnouncementsManagementView = lazy(() => import("./AnnouncementsManagementView"));
 
 const ADMIN_ROUTE_METADATA = {
   "/admin": {
@@ -49,6 +50,10 @@ const ADMIN_ROUTE_METADATA = {
     title: "Attendance Session Management",
     subtitle: "Oversee institutional class attendance sessions and roster records.",
   },
+  "/admin/announcements": {
+    title: "Campus Announcements",
+    subtitle: "Publish and manage official notices, events, and urgent campus alerts.",
+  },
 };
 
 const KEY_TO_ROUTE = {
@@ -64,6 +69,7 @@ const KEY_TO_ROUTE = {
   courseware: "/admin/academic/subjects",
   sessions: "/admin/attendance",
   attendance: "/admin/attendance",
+  announcements: "/admin/announcements",
 };
 
 export function AdminPortal({ user, token, currentPath, onNavigate, onLogout }) {
@@ -148,6 +154,8 @@ export function AdminPortal({ user, token, currentPath, onNavigate, onLogout }) 
             refreshTrigger={refreshTrigger}
           />
         );
+      case "/admin/announcements":
+        return <AnnouncementsManagementView token={token} />;
       default:
         return (
           <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-xs">

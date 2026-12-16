@@ -208,12 +208,12 @@ export function SubjectDiscoveryDashboard({
   return (
     <div className="space-y-6">
       {/* Scope Header Banner */}
-      <div className="rounded-2xl border border-emerald-100 bg-linear-to-r from-emerald-900 via-emerald-800 to-teal-900 p-6 text-white shadow-md">
+      <div className="rounded-2xl border border-green-800 bg-linear-to-br from-green-950 via-green-900 to-green-800 p-6 text-white shadow-md">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-700/60 border border-emerald-500/40 text-emerald-100">
-                <ShieldCheckIcon className="w-4 h-4 text-emerald-300" />
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-green-800/80 border border-green-600/50 text-green-50">
+                <ShieldCheckIcon className="w-4 h-4 text-green-200" />
                 {isAdmin
                   ? "Administration Scope"
                   : isHOD
@@ -228,7 +228,7 @@ export function SubjectDiscoveryDashboard({
                   ? "Department Course Catalog"
                   : "Assigned Academic Courses"}
             </h1>
-            <p className="mt-1 text-sm text-emerald-100/90 max-w-3xl">
+            <p className="mt-1 text-sm text-green-100 max-w-3xl">
               {isAdmin
                 ? "Filter and inspect active courses across all faculties, constituent schools, and programs."
                 : isHOD
@@ -241,7 +241,7 @@ export function SubjectDiscoveryDashboard({
             <button
               type="button"
               onClick={() => setRefreshKey((k) => k + 1)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold backdrop-blur-xs transition border border-white/20 shadow-xs"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-green-800/70 hover:bg-green-700/80 text-white text-xs font-semibold transition border border-green-600/50 shadow-xs"
             >
               <ArrowPathIcon className="w-4 h-4" />
               Refresh
@@ -250,29 +250,29 @@ export function SubjectDiscoveryDashboard({
         </div>
 
         {/* Live Aggregated KPIs Bar */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-emerald-700/50">
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Total Subjects</p>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-6 pt-5 border-t border-green-700/50">
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Total Subjects</p>
             <p className="text-xl font-bold text-white mt-0.5">{kpis.total}</p>
           </div>
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Active Courses</p>
-            <p className="text-xl font-bold text-emerald-300 mt-0.5">{kpis.activeCourses}</p>
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Active Courses</p>
+            <p className="text-xl font-bold text-green-300 mt-0.5">{kpis.activeCourses}</p>
           </div>
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Course Units</p>
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Course Units</p>
             <p className="text-xl font-bold text-white mt-0.5">{kpis.totalUnits}</p>
           </div>
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Study Materials</p>
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Study Materials</p>
             <p className="text-xl font-bold text-white mt-0.5">{kpis.totalMaterials}</p>
           </div>
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Active Quizzes</p>
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Active Quizzes</p>
             <p className="text-xl font-bold text-amber-300 mt-0.5">{kpis.totalQuizzes}</p>
           </div>
-          <div className="bg-emerald-950/40 rounded-xl p-3 border border-emerald-600/30">
-            <p className="text-xs font-medium text-emerald-200/80">Question Bank</p>
+          <div className="bg-green-950/40 rounded-xl p-3 border border-green-700/50">
+            <p className="text-xs font-medium text-green-200/90">Question Bank</p>
             <p className="text-xl font-bold text-teal-300 mt-0.5">{kpis.totalQuestions}</p>
           </div>
         </div>
@@ -599,7 +599,7 @@ export function SubjectDiscoveryDashboard({
                       <p className="text-xs font-bold text-gray-900 mt-0.5">
                         {sub.total_topics || 0}
                       </p>
-                    </div>
+                    </div> 
                     <div className="bg-gray-50/80 rounded-xl p-2 border border-gray-100">
                       <p className="text-[10px] text-gray-500 font-medium">Materials</p>
                       <p className="text-xs font-bold text-gray-900 mt-0.5">

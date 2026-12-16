@@ -3,8 +3,10 @@ import Header from "./Header";
 import Sidebar from "./Sidebar";
 import Modal from "../common/Modal";
 import { ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import CampusNotificationBar from "./CampusNotificationBar";
 export function AppLayout({
   user,
+  token,
   activePage,
   onNavigate,
   onLogout,
@@ -25,10 +27,15 @@ export function AppLayout({
     <div className="flex min-h-screen flex-col bg-slate-50">
       <Header
         user={user}
+        token={token}
+        onNavigate={onNavigate}
         activeTitle={pageTitle}
         onRefresh={onRefresh}
         onToggleSidebar={() => setMobileSidebarOpen(true)}
       />
+      {isDashboardPage && (
+        <CampusNotificationBar user={user} token={token} onNavigate={onNavigate} />
+      )}
 
       <div className="flex flex-1 overflow-hidden">
         <Sidebar

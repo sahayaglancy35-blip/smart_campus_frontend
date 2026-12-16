@@ -10,6 +10,7 @@ import {
   XMarkIcon,
   ShieldCheckIcon,
   BookOpenIcon,
+  MegaphoneIcon,
 } from "@heroicons/react/24/outline";
 import Avatar from "../../common/Avatar";
 import UniversityLogo from "../../common/UniversityLogo";
@@ -63,6 +64,12 @@ const ADMIN_NAV_ITEMS = [
     label: "Attendance Operations",
     icon: ClipboardDocumentCheckIcon,
     description: "Sessions, audits & overrides",
+  },
+  {
+    route: "/admin/announcements",
+    label: "Announcements",
+    icon: MegaphoneIcon,
+    description: "Notices, events & campus alerts",
   },
 ];
 

@@ -12,6 +12,7 @@ import {
   ArrowRightOnRectangleIcon,
   XMarkIcon,
   BookOpenIcon,
+  MegaphoneIcon,
   ShieldExclamationIcon,
 } from "@heroicons/react/24/outline";
 import PhotoAvatar from "../common/Avatar";
@@ -75,6 +76,7 @@ export function Sidebar({
     { key: "academic-hub", label: "Study Materials & Quizzes", icon: BookOpenIcon },
     { key: "timetable", label: "Today's Timetable", icon: CalendarDaysIcon },
     { key: "summary", label: "Attendance Summary", icon: ChartPieIcon },
+    { key: "attendance-leave", label: "Eligibility & Leave", icon: ClipboardDocumentCheckIcon },
     { key: "attendance-logs", label: "Attendance History", icon: ClockIcon },
     { key: "courses", label: "My Courses", icon: AcademicCapIcon },
   ];
@@ -88,6 +90,8 @@ export function Sidebar({
     { key: "academics", label: "Academics & Timetable", icon: AcademicCapIcon },
     { key: "admin-academic-oversight", label: "Faculty Quizzes & Materials", icon: BookOpenIcon },
     { key: "sessions", label: "Attendance Sessions", icon: ClipboardDocumentCheckIcon },
+    { key: "attendance-leave", label: "Eligibility & Leave", icon: ClipboardDocumentCheckIcon },
+    { key: "announcements", label: "Campus Announcements", icon: MegaphoneIcon },
   ];
 
   const isHOD = Boolean(
@@ -109,6 +113,7 @@ export function Sidebar({
     { key: "faculty-quiz-analytics", label: "Assessment Analytics", icon: ShieldExclamationIcon },
     { key: "timetable", label: "My Schedule", icon: CalendarDaysIcon },
     { key: "sessions", label: "Class Sessions", icon: ClipboardDocumentCheckIcon },
+    { key: "attendance-leave", label: "Eligibility & Leave", icon: ClipboardDocumentCheckIcon },
   ];
 
   const navItems =

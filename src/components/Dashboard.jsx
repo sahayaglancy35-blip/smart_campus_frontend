@@ -33,6 +33,8 @@ const FacultyAttendanceLogsView = lazy(() =>
 );
 const FacultyAcademicManagerView = lazy(() => import("./faculty/FacultyAcademicManagerView"));
 const FacultyQuizAnalyticsView = lazy(() => import("./faculty/FacultyQuizAnalyticsView"));
+const AttendanceLeaveView = lazy(() => import("./AttendanceLeaveView"));
+const AnnouncementsView = lazy(() => import("./AnnouncementsView"));
 
 const PAGE_TITLES = {
   // Student Titles
@@ -43,6 +45,8 @@ const PAGE_TITLES = {
   "attendance-logs": "Granular Attendance History",
   "absent-details": "Absenteeism Records",
   courses: "Registered Courses & Credits",
+  "attendance-leave": "Attendance Eligibility & Leave",
+  announcements: "Campus Announcements",
 
   // Admin Titles
   "admin-dashboard": "University Administrative Overview",
@@ -70,6 +74,7 @@ const PAGE_SUBTITLES = {
   "attendance-logs": "Attendance audit logs and session history.",
   "absent-details": "Absence records and attendance alerts.",
   courses: "Active enrolled curriculum and academic credits.",
+  announcements: "Official notices, events, and urgent campus updates.",
 
   // Admin Subtitles
   "admin-dashboard": "Institutional statistics and operational metrics.",
@@ -89,9 +94,9 @@ const PAGE_SUBTITLES = {
 };
 
 const ROLE_PAGES = {
-  STUDENT: ["dashboard", "academic-hub", "timetable", "summary", "attendance-logs", "absent-details", "courses"],
-  ADMIN: ["admin-dashboard", "students", "faculty", "departments", "infrastructure", "academics", "admin-academic-oversight", "sessions"],
-  FACULTY: ["faculty-dashboard", "faculty-academics", "faculty-quiz-analytics", "timetable", "sessions"],
+  STUDENT: ["dashboard", "academic-hub", "timetable", "summary", "attendance-logs", "absent-details", "courses", "attendance-leave", "announcements"],
+  ADMIN: ["admin-dashboard", "students", "faculty", "departments", "infrastructure", "academics", "admin-academic-oversight", "sessions", "attendance-leave", "announcements"],
+  FACULTY: ["faculty-dashboard", "faculty-academics", "faculty-quiz-analytics", "timetable", "sessions", "attendance-leave", "announcements"],
 };
 
 export function Dashboard({ user, token, onLogout }) {
@@ -236,6 +241,12 @@ export function Dashboard({ user, token, onLogout }) {
       case "courses":
         return <StudentCoursesView token={token} onNavigate={handleNavigate} />;
 
+      case "attendance-leave":
+        return <AttendanceLeaveView token={token} user={user} />;
+
+      case "announcements":
+        return <AnnouncementsView token={token} />;
+
       // Admin routes
       case "admin-dashboard":
         return (
@@ -307,6 +318,7 @@ export function Dashboard({ user, token, onLogout }) {
   return (
     <AppLayout
       user={user}
+      token={token}
       activePage={page}
       onNavigate={handleNavigate}
       onLogout={onLogout}

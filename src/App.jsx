@@ -37,6 +37,7 @@ const VALID_ADMIN_MODULE_ROUTES = [
   "/admin/academics",
   "/admin/academic/subjects",
   "/admin/attendance",
+  "/admin/announcements",
 ];
 
 function isValidAdminPath(path) {
